@@ -1,0 +1,2 @@
+http://5ptszfc7:AykGCoCoUoiIkVWAvow8ZcsD@213.136.82.93:8888/e163e9/system_ext.img
+http://5ptszfc7:AykGCoCoUoiIkVWAvow8ZcsD@213.136.82.93:8888/e163e9/vendor.img

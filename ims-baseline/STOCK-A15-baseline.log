@@ -1,0 +1,39 @@
+=== SIM / OPERATOR ===
+LOADED,NOT_READY
+Jazz,
+=== SERVICE STATE ===
+mVoiceRegState=0(IN_SERVICE), mDataRegState=0(IN_SERVICE), mVideoRegState=1(OUT_OF_SERVICE), mChannelNumber=1850, duplex
+=== VOPS ===
+mVopsSupport = 1 mEmcBearerSupport = 1
+mVopsSupport = 2 mEmcBearerSupport = 3
+=== CS/PS AVAILABLE SERVICES ===
+domain=CS transportType=WWAN registrationState=HOME networkRegistrationState=HOME roamingType=NOT_ROAMING accessNetworkTechnology=LTE rejectCause=0 emergencyEna
+domain=CS transportType=WWAN registrationState=UNKNOWN networkRegistrationState=UNKNOWN roamingType=NOT_ROAMING accessNetworkTechnology=UNKNOWN rejectCause=0 em
+=== IMS REGISTRATION (phone) ===
+       mImsRegistered=true
+        IMS features registration state: MMTEL=not registered, RCS=not registered
+        mInternetDataNetworkState=DISCONNECTED
+=== CIREPI / VOPS URC ===
+=== EIMSREG ===
+11-30 20:38:09.415  1971  1982 I AT      : [0] AT< +EIMSREGURI=*** (RIL_URC_READER, tid:484214504672)
+11-30 20:38:10.341  1971  1982 I AT      : [0] AT< +EIMSREGURI=*** (RIL_URC_READER, tid:484214504672)
+=== EIMSCFG ===
+11-30 20:38:16.203  1971  1992 I AT      : [0] AT> AT+EIMSCFG=1,0,0,0,1,1 (RIL_CMD_READER_3 tid:484032888032)
+11-30 20:38:18.464  1971  1992 I AT      : [0] AT> AT+EIMSCFG=1,0,0,0,1,1 (RIL_CMD_READER_3 tid:484032888032)
+11-30 20:38:18.501  1971  1992 I AT      : [0] AT> AT+EIMSCFG=1,0,0,0,1,1 (RIL_CMD_READER_3 tid:484032888032)
+=== AT ERRORS (stock) ===
+8
+=== ATCEVDP / voice domain ===
+11-30 20:38:15.122  2570  2716 D MotoOemRIL: [1022]< OEM_HOOK_RAW error 2 [SUB0]
+11-30 20:38:15.167  2570  3021 D MotoOemRIL: [1023]> OEM_HOOK_RAW[41542B4D4F5441504346473D53657441766F696446726571456E64632C3000] [SUB0]
+11-30 20:38:15.171  1971  1988 E RmcOemHandler: [0] OEM_HOOK_RAW fail
+11-30 20:38:15.172  2570  2716 D MotoOemRIL: [1023]< OEM_HOOK_RAW error 2 [SUB0]
+=== IMS PDN ===
+=== CARRIER VOLTE CFG ===
+            carrier_volte_available_bool = true
+            carrier_wfc_ims_available_bool = false
+            carrier_volte_available_bool = true
+            carrier_wfc_ims_available_bool = true
+=== EREG (modem) ===
+11-30 20:37:44.802  1971  1983 D RmcNwHdlr: [0] [handleCsNetworkStateChanged] mMdEreg n=0, stat=1, lac=**57, ci=***2334, eAct=4096, nwk_existence=0, roam_indica
+11-30 20:37:55.791  1971  1985 D RmcNwHdlr: [1] [handleCsNetworkStateChanged] mMdEreg n=0, stat=0, lac=**FF, ci=***FFFF, eAct=0, nwk_existence=0, roam_indicator

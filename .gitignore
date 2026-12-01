@@ -1,0 +1,56 @@
+# ---- Large artifacts: never in git ----
+*.img
+*.bin
+*.zip
+*.tar
+*.tar.gz
+*.gz
+*.xz
+*.apex
+*.super
+*.sparse
+*.oat
+*.vdex
+*.odex
+*.art
+
+# Proprietary / third-party binaries
+*.apk
+*.jar
+*.dex
+*.so
+*.elf
+*.pb
+*.mdb
+*.der
+*.pk8
+*.pem
+*.x509
+*.keystore
+*.jks
+
+# Device images / vendor trees (licensing + size)
+proprietary/
+vendor-blobs/
+stock-extract/
+
+# Decompiled binary payloads (keep .smali text, drop binaries)
+ims-decomp/**/*.apk
+ims-decomp/**/*.dex
+ims-decomp/**/*.jar
+ims-decomp/**/*.so
+ims-decomp/**/*.bin
+ims-decomp/**/*.oat
+ims-decomp/**/*.vdex
+
+# Captured traces (binary blobs)
+qs-trace.*/
+
+# OS noise
+.DS_Store
+*.swp
+__pycache__/
+*.pyc
+
+# Full decompilation dumps — only curated patches under patches/ are kept
+ims-decomp/

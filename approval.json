@@ -1,0 +1,12 @@
+{
+  "scope": "custom_cancunn-cp2a-userdebug-full-rom-unsigned",
+  "workspace": "/mnt/aosp-out/cancunn-rom-build-01",
+  "authorization": "user directive: first full target-compilation build of the PixelOS ROM for Motorola cancunn from the published pinned source; unsigned build OK (no private signing keys); no flashing, no fastboot, no adb, no device access; old volume /dev/sda2 untouched; stop if /mnt/aosp-out free space falls below 200 GiB; 15h deadline",
+  "make_target": "otapackage",
+  "vendor": {
+    "root": "/mnt/aosp-out/cancunn-source-stage.lclbRkPw/source",
+    "scope": "isolated-nonflash-graph-only",
+    "experimental_18_and_unsigned_ims": "explicitly-approved-graph-only",
+    "provenance_review": "petros nonflash checkpoint inventory 9b64c2b9d23316df8141245e1a4575ab20498e2ff9cfa52a990ebcf1f0320d9e; relayed to hayden quarantine with per-file verification (VERIFIED.json 97473d504f806f29bf8ef859529aba4097cef5bef4849ca0c4bb0fae551d6d33) and grafted with per-file hash verification (vendor-grafted.json); the two calibration defaults provenance-verified generic against public -6-2-4 stock; no boot-chain, identity, super, or raw partition content; carried over unchanged from the approved graph-only lane for this full build of the same tree"
+  }
+}

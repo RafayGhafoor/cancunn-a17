@@ -1,0 +1,34 @@
+{
+ "artifacts": {
+  "boot.img": {
+   "bytes": 67108864,
+   "sha256": "3bd851a9c3f3c36e23596423f321ab1d4bb41bd6335aac1818e16a90b1b6755d"
+  },
+  "custom_cancunn-ota.zip": {
+   "bytes": 2508906592,
+   "sha256": "4958fb3bd86fd4156b048e6e8dfa8d4cde1fc970af90be6a4ad3d14be28db9a1"
+  },
+  "dtb.img": {
+   "bytes": 214354,
+   "sha256": "2ce8148fe432290fa0434a06829821bee4e0186aa630bb627d2e016c3e0fce25"
+  },
+  "dtbo.img": {
+   "bytes": 8388608,
+   "sha256": "8b282a01c7401a8478187d472cb93af157ce2b9472cc8ae039f8950951cb5dd0"
+  }
+ },
+ "boot_image": true,
+ "custom_build": "cancunn",
+ "device": "cancunn",
+ "make_target": "otapackage",
+ "ota_zips": [
+  "custom_cancunn-ota.zip"
+ ],
+ "product": "custom_cancunn",
+ "signed_with_private_keys": false,
+ "target_build_variant": "userdebug",
+ "target_files_zips": [],
+ "target_release": "cp2a",
+ "vendor_boot_image": false,
+ "workspace": "/mnt/aosp-out/cancunn-rom-build-01"
+}
