@@ -125,3 +125,66 @@ hidden SSID; password may have changed, or router-side filtering).
 Once Wi-Fi associates: check isOnWfc, whether the iwlan service starts, and for a real
 IKE/IPsec SA to the Jazz ePDG 119.160.84.248. If still no tunnel then, the next knob is
 `persist.vendor.mtk.wfc.enable=1` (currently 0) — re-verify VoLTE=2 after changing it.
+
+---
+
+# ✅ VoWiFi WORKING — verified by airplane-mode isolation (2026-12-01 16:27)
+
+## Proof
+
+With cellular powered off, the only possible IMS transport is Wi-Fi:
+
+    airplane mode                : 1
+    mDataRegState                : 3 (POWER_OFF)
+    mVoiceRegState               : 3 (POWER_OFF)
+    mChannelNumber               : -1
+    mImsDataNetworkState         : DISCONNECTED      (cellular IMS bearer gone)
+    mImsMmTelRegistrationState   : 2                 (STILL REGISTERED)
+    isOnWfc                      : true
+
+Airplane mode restored afterwards (airplane=0, IMS reg back to 2).
+
+## The one thing that was actually missing
+
+`com.google.android.iwlan` was never in PRODUCT_PACKAGES, so no IWLAN app existed and
+nothing could build the IPsec tunnel to the ePDG. AOSP ships it in our own tree
+(packages/services/Iwlan, module `Iwlan`). That single addition is what enabled VoWiFi.
+
+## Full working recipe (all in the sealed build)
+
+1. `PRODUCT_PACKAGES += Iwlan` in device/motorola/cancunn/device.mk
+   -> /system_ext/priv-app/Iwlan/Iwlan.apk (platform-signed, privileged) plus
+      privapp-permlist_com.google.android.iwlan.xml and
+      sysconfig_com.google.android.iwlan.xml
+2. Carrier config (AOSP Jazz asset, carrierid 1656): carrier_wfc_ims_available_bool=true,
+   carrier_volte_available_bool=true (this came from replacing the crashing Moto
+   CarrierConfig with AOSP's)
+3. User/subscription WFC setting: siminfo wfc_ims_enabled=1, wfc_ims_mode=2 (wifi preferred)
+4. Working WLAN association
+
+NOT required (verified):
+- `persist.vendor.mtk.wfc.enable` is still 0 and VoWiFi works. The modem-side WFC bit is
+  not needed for WLAN calling on this stack, so EIMSCFG can stay stock-identical
+  (1,0,0,0,1,1) and VoLTE is unaffected.
+- No change to the VoLTE props or the atci library was needed for VoWiFi.
+
+## Corrections to earlier wrong conclusions in this file
+
+1. "ImsService has 0 WFC/IWLAN classes" — WRONG. That check listed APK filenames, which
+   cannot see classes inside classes.dex. The dex contains 295 WFC strings
+   (mIsWfcSettingsOn, mWfcPdnState, wfcRegErrorCode, mCurWfcMode, wfcCfg, wfcEnabled).
+2. "VoWiFi is structurally impossible on this ROM" — WRONG. It only needed the IWLAN app.
+3. "Data disallowed / VoWiFi blocked by DATA_CONFIG_NOT_READY" — that was a real blocker at
+   the time, but its cause was the crashing Moto CarrierConfig, fixed separately.
+
+## Side finding: the Tenda AP was rejecting the client (not a ROM bug)
+
+Wi-Fi failed for a while with a distinctive pattern:
+
+    Associated with cc:2d:21:1d:21:76
+    CTRL-EVENT-DISCONNECTED ... reason=2      (about 12 ms later, every attempt)
+
+Identical for WPA2 and WPA3, with no SAE or 4-way handshake lines at all. A different SSID
+completed the handshake normally (`WPA: Key negotiation completed [PTK=CCMP GTK=CCMP]`),
+so the AP was rejecting this client. Not caused by the modem SIM-lock patch (that was
+reverted anyway, since it bought nothing - the device was never SIM-locked).
