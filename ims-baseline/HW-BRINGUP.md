@@ -107,3 +107,44 @@ the ROM. IMS is unaffected because it runs on its own PDN.
     NetworkAgentInfo{network{103} ni{MOBILE[LTE] CONNECTED extra: ims}}
 
 A dedicated `ims` bearer exists — correct VoLTE architecture, confirming the fix is clean.
+
+---
+
+# Kernel panic: root cause and mitigation (todo #31)
+
+## Confirmed from /sys/fs/pstore/console-ramoops-0 (the device's own crash log)
+
+    [  144.169317] Unable to handle kernel NULL pointer dereference at virtual address 0x80
+    [  144.169360] Internal error: Oops: 96000006 [#1] PREEMPT SMP
+    [  144.185182] pc : isolate_migratepages_block+0x7e4/0x14f0
+    [  144.185185] lr : isolate_migratepages_block+0x260/0x14f0
+    [  144.185587] CPU: 6 PID: 73 Comm: kcompactd0  Tainted: P W O  5.10.218-android12-9...
+    [  144.185670]  compact_zone+0xb84/0x1368
+    [  144.185672]  kcompactd+0x5dc/0x9b8
+    [  144.185675]  kthread+0x150/0x200
+
+The faulting context is **kcompactd0** — the *proactive/background* compaction thread, not
+an allocation-triggered (direct reclaim) compaction. Kernel is our GKI 5.10.218; stock
+ships 5.10.240. Tainted P W O confirms out-of-tree modules loaded.
+
+## Mitigation applied (removes the faulting path)
+
+    /proc/sys/vm/compaction_proactiveness     20 -> 0     (proactive compaction off)
+    /proc/sys/vm/compact_unevictable_allowed   1 -> 0
+
+With proactiveness 0, kcompactd0 is not woken to do background compaction, so the crashing
+code path is not entered. THP was already `never`. Direct-reclaim compaction still exists
+but has not been the observed trigger.
+
+Baked for persistence via `device/motorola/cancunn/init.cancunn.rc` (writes both sysctls
+on `post-fs-data`) plus `PRODUCT_COPY_FILES` -> `/vendor/etc/init/init.cancunn.rc`.
+
+Trade-off: without proactive compaction, high-order allocations may fail more often under
+long uptime (minor performance risk, no stability risk). Acceptable versus a NULL-deref
+kernel panic.
+
+## Real fix (still open)
+
+Match stock's kernel generation: GKI **5.10.240** plus the matching `vendor_dlkm`, which is
+where MTK/Google fixed this class of compaction fault. That is a separate, larger task
+(boot.img + vendor_dlkm must move together, or modules will not load).
