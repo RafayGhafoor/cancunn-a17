@@ -148,3 +148,46 @@ kernel panic.
 Match stock's kernel generation: GKI **5.10.240** plus the matching `vendor_dlkm`, which is
 where MTK/Google fixed this class of compaction fault. That is a separate, larger task
 (boot.img + vendor_dlkm must move together, or modules will not load).
+
+---
+
+# RESOLVED: screen blanks ~10 s after waking / on incoming calls (todo #29)
+
+## Correction to the earlier hypothesis
+
+My initial guess was "proximity sensor stuck at near / Motorola pocket mode". That was
+wrong. The proximity hardware is healthy: `mn78xxx_p` reports 5.00 (far), and
+`MotSpeakerHelperProximity: mCurProximityState = FAR (5.000000)`, `mProximityPositive=false`,
+with `screen_off_timeout = 60000` set correctly by the user.
+
+## Actual root cause
+
+`frameworks/base/packages/SystemUI/res/values/config.xml:29`
+
+    <integer name="config_lockScreenDisplayTimeout">10000</integer>
+
+`NotificationShadeWindowControllerImpl` applies it to the keyguard/shade window whenever the
+keyguard is showing (`timeout = mLockScreenDisplayTimeout;` then
+`mLpChanged.userActivityTimeout = timeout;`). A window-level userActivityTimeout OVERRIDES
+the user's screen-off timeout, so the screen slept after 10 s. Power log proof:
+
+    Powering off display group due to timeout (millisSinceLastUserActivity=10003)
+    Going to sleep due to timeout (screenOffTimeout=60000, activityTimeoutWM=10000)
+
+Both symptoms follow: wake -> keyguard -> 10 s -> blank -> power button again; incoming call
+shown on the keyguard -> same 10 s -> blank. Proximity was never involved.
+
+## Fix (verified on device)
+
+Resource overlay raising the value to 60000:
+
+    userActivityTimeout 10000 -> 60000
+    t=5s AWAKE | t=12s AWAKE | t=20s AWAKE | t=25s AWAKE     (previously Dozing by t=12s)
+
+Source kept in this repo at `rom-overlays/lockscreen-timeout/`
+(`runtime_resource_overlay` = `LockscreenTimeoutOverlay`, product_specific, platform signed).
+Needs adding to PRODUCT_PACKAGES to ship in the ROM.
+
+Install note: first attempt failed with
+`INSTALL_FAILED_DEPRECATED_SDK_VERSION: ... found 0` until
+`<uses-sdk android:minSdkVersion="24" android:targetSdkVersion="37"/>` was added.

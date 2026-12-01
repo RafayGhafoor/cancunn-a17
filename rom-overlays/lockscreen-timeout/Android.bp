@@ -1,0 +1,15 @@
+// Raises SystemUI's config_lockScreenDisplayTimeout from the AOSP default 10000 ms to
+// 60000 ms.
+//
+// Why: NotificationShadeWindowControllerImpl sets the keyguard/shade window's
+// userActivityTimeout from this resource, which OVERRIDES the user's screen_off_timeout.
+// With the 10000 default the screen blanks 10 s after waking and on incoming calls,
+// while the user's setting is 60 s. Verified on device: userActivityTimeout
+// 10000 -> 60000 and the screen stays awake past 25 s.
+runtime_resource_overlay {
+    name: "LockscreenTimeoutOverlay",
+    theme: "LockscreenTimeoutOverlay",
+    product_specific: true,
+    sdk_version: "current",
+    certificate: "platform",
+}

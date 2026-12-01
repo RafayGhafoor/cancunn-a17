@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- AOSP default is 10000 (10s), which blanks the lock screen long before the
+         user's screen-off timeout. Match the user's 60s screen timeout instead. -->
+    <integer name="config_lockScreenDisplayTimeout">60000</integer>
+</resources>
