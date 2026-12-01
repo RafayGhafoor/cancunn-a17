@@ -71,3 +71,57 @@ of VoLTE, which works.
 
 Reverted `persist.vendor.mtk.wfc.enable=0` to restore stock-identical `EIMSCFG`
 (`1,0,0,0,1,1`) since the wfc bit enabled nothing.
+
+---
+
+# UPDATE (2026-12-01 15:58): IWLAN app now built and installed — blocked on Wi-Fi association
+
+## Correction to the earlier "not possible" conclusion
+
+An earlier section concluded VoWiFi was structurally impossible ("0 WFC/IWLAN classes").
+**That check was wrong** — it listed APK *filenames*, which cannot see classes inside
+classes.dex. Inspecting the dex shows the MTK IMS stack DOES implement WFC:
+
+    unzip -p ImsService.apk classes.dex | strings | grep -icE "wfc|wificalling|iwlan"  -> 295
+    samples: mIsWfcSettingsOn, mWfcPdnState, wfcPreference, wfcRegErrorCode,
+             mCurWfcMode, wfcCfg, wfcEnabled
+
+The actual gap was that **no IWLAN app was installed**, while
+`ro.telephony.iwlan_operation_mode=AP-assisted` means that app builds the IPsec tunnel.
+AOSP ships it in our own tree (packages/services/Iwlan, module `Iwlan`, package
+`com.google.android.iwlan`) but it was never in PRODUCT_PACKAGES, so it was never built.
+
+## What was done
+
+1. `PRODUCT_PACKAGES += Iwlan` added to device/motorola/cancunn/device.mk (receipted).
+2. Full build sealed; APK produced at
+   `system_ext/priv-app/Iwlan/Iwlan.apk` (237,791 B, platform-signed c8a2e9bc).
+3. Installed via the remount overlay into /system_ext (no full flash needed):
+   - /system_ext/priv-app/Iwlan/Iwlan.apk
+   - /system_ext/etc/permissions/privapp-permlist_com.google.android.iwlan.xml
+   - /system_ext/etc/sysconfig/sysconfig_com.google.android.iwlan.xml
+
+Verified after reboot:
+
+    pm path                       /system_ext/priv-app/Iwlan/Iwlan.apk
+    PRIVILEGED flag               yes
+    READ_PRIVILEGED_PHONE_STATE   granted=true
+    siminfo                       1|Jazz|wfc_ims_enabled=1|wfc_ims_mode=2
+    isWfcEnabledByUser            true
+    mImsMmTelRegistrationState    2   (VoLTE unaffected)
+
+## Current blocker: Wi-Fi will not associate
+
+    cmd wifi status              "Wifi is not connected"
+    wlan0                        no IP
+    dumpsys wifi                 SSID: <unknown ssid>
+    scan stale 511 s, later fresh scans OK (nets visible incl. 5 GHz BSSID at -71 dBm)
+    supplicant errors            SupplicantStaIfaceHalAidlBase ... ClientModeImpl L2ConnectedState
+
+So VoWiFi has never been exercised — there is no WLAN to tunnel over. Everything on the
+phone side is ready. Next step requires the user to connect Wi-Fi (R1 appears to be a
+hidden SSID; password may have changed, or router-side filtering).
+
+Once Wi-Fi associates: check isOnWfc, whether the iwlan service starts, and for a real
+IKE/IPsec SA to the Jazz ePDG 119.160.84.248. If still no tunnel then, the next knob is
+`persist.vendor.mtk.wfc.enable=1` (currently 0) — re-verify VoLTE=2 after changing it.
