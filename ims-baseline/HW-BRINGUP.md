@@ -62,3 +62,48 @@ Fallback if that ever fails: `fastboot flash vendor restore-vendor.img` (prop=0)
 With Wi-Fi connected and validated, cellular data correctly reports
 `mDataConnectionState=0 (DISCONNECTED)` — Wi-Fi is the default network. This is normal,
 not a regression.
+
+---
+
+# Status-bar icon investigation (todo #32) — RESOLVED, no ROM bug
+
+## LTE indicator: WORKS
+
+Screenshot with Wi-Fi disabled (cellular active) shows **LTE** + signal bars in the status
+bar. The earlier "LTE icon not showing" report was during the period when Wi-Fi was the
+active default network and cellular data was legitimately disconnected.
+
+An intermediate `dumpsys` reading of `MobileIconGroup: G` was a **false signal** from a
+truncated grep — the rendered UI clearly shows LTE.
+
+## VoLTE badge: not rendered by design
+
+AOSP / Pixel-style SystemUI does not draw a status-bar "VoLTE" badge. That indicator is a
+Samsung/OnePlus-style vendor addition. Nothing is broken; there is nothing to fix.
+
+## The "!" on the signal icon: carrier HTTP filter, not the ROM
+
+With data connected (`10.102.181.48`, ping 8.8.8.8 OK) Android marks the network
+NOT_VALIDATED, because the connectivity check is intercepted:
+
+    curl -D - http://connectivitycheck.gstatic.com/generate_204
+    HTTP/1.1 302 Found
+    Location: http://filter.ncnd.jazz.com.pk/          <-- Jazz's content filter
+
+    https://www.google.com/generate_204   -> curl (7) Could not connect to port 443
+    https://www.wikipedia.org             -> 000
+    https://github.com                    -> 000
+    https://dns.google                    -> 200  (some hosts allowed)
+    forced IPv4 (-4)                      -> still 000 (not an IPv6 problem; no IPv6 addrs)
+    DNS resolution                        -> OK (www.google.com resolves)
+
+A validation endpoint must return 204; a 302 means "captive portal", so the icon shows "!".
+This is **carrier/plan-level filtering on this SIM**, identical on stock. Not actionable in
+the ROM. IMS is unaffected because it runs on its own PDN.
+
+## Bonus finding: IMS PDN is correctly separate
+
+    NetworkAgentInfo{network{101} ni{MOBILE[LTE] CONNECTED extra: connect.mobilinkworld.com}}
+    NetworkAgentInfo{network{103} ni{MOBILE[LTE] CONNECTED extra: ims}}
+
+A dedicated `ims` bearer exists — correct VoLTE architecture, confirming the fix is clean.
