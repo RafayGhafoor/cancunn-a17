@@ -1,6 +1,6 @@
 # Stock A15 vs our A17 ROM — IMS comparison (same SIM, same cell, Jazz 410-01)
 
-## STOCK (cancunn:15/V1UDS35M.26-14-6-10) — WORKS
+## STOCK (cancunn:15/V1UDS35H.26-14-6-10) — WORKS
 - mVopsSupport = 1 (SUPPORTED), mEmcBearerSupport = 1
 - mMdEreg stat = 1 (full home registration)
 - mImsRegistered = true; MMTEL registers
