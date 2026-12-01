@@ -191,3 +191,47 @@ Needs adding to PRODUCT_PACKAGES to ship in the ROM.
 Install note: first attempt failed with
 `INSTALL_FAILED_DEPRECATED_SDK_VERSION: ... found 0` until
 `<uses-sdk android:minSdkVersion="24" android:targetSdkVersion="37"/>` was added.
+
+---
+
+# OTA artifact verification (todo #25)
+
+    custom_cancunn-ota.zip
+      size   2,517,716,316 B
+      sha256 87d89243e094fdc6238b5d42...
+      entries: META-INF/com/android/metadata(.pb), apex_info.pb, care_map.pb,
+               payload.bin (2,517,708,332 B), payload_properties.txt,
+               META-INF/com/android/otacert
+
+## Signed — correction to a first-glance conclusion
+
+My first check looked for `META-INF/CERT.RSA` / `MANIFEST.MF` and found none, which looked
+like an unsigned OTA. That was wrong: the build signs with `signapk.jar -w`, i.e.
+**whole-file signing**, where the signature lives in the ZIP comment block.
+
+    zip comment        : "signed by SignApk"
+    build log          : "Signing the output file ... with key
+                          build/make/target/product/security/testkey"
+
+## Key used: AOSP testkey, not our platform key
+
+    otacert SHA-256    : A4:0D:A8:0A:59:D1:70:CA:A9:50:CF:15:C1:8C:45:4D:47:
+                         A3:9B:26:98:9D:8B:64:0E:CD:74:5B:A7:1B:F5:DC   (= testkey)
+    platform key       : C8:A2:E9:BC:CF:59:7C:2F:B6:DC:66:BE:E2:93:FC:13:
+                         F2:FC:47:EC:77:BC:6B:2B:0D:52:C1:1F:51:19:2A:B8
+
+This matches the build fingerprint's `test-keys`. Normal for unofficial builds (most
+community ROMs ship testkey-signed), but it must be disclosed in the release notes: any
+party holding the public AOSP testkey can produce firmware that the device will accept.
+
+## Payload note
+
+`payload.bin` is 2.5 GB and `payload_properties.txt` carries FILE_HASH/FILE_SIZE/
+METADATA_HASH/METADATA_SIZE. Because the zip is whole-file signed, the payload is covered
+by that signature rather than a separate payload signature.
+
+## Still open for this gate
+
+- Recovery path not exercised on-device (A/B device: recovery lives in vendor_boot). Would
+  need an actual `adb reboot recovery` test.
+- A signed OTA has not been applied end-to-end; installs so far used fastboot images.
