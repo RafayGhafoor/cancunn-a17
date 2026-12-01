@@ -235,3 +235,46 @@ by that signature rather than a separate payload signature.
 - Recovery path not exercised on-device (A/B device: recovery lives in vendor_boot). Would
   need an actual `adb reboot recovery` test.
 - A signed OTA has not been applied end-to-end; installs so far used fastboot images.
+
+---
+
+# CORRECTION: our kernel IS the stock kernel (todo #35 premise was wrong)
+
+Earlier notes claimed "our GKI 5.10.218 vs stock 5.10.240". Verified against the real
+images and that is **false**.
+
+Parsed both boot images (Android boot header v4, gzip-compressed kernel) and compared the
+decompressed kernels:
+
+    STOCK boot_b (pre-flash backup, build V1UDS35H.26-14-6-10)
+      gz sha256 6646abc802b16fb0...  raw 46,850,828 B
+      version 5.10.218-android12-9-00057-g5659b677bceb-ab12885890
+
+    OURS restore-boot.img (our A17 ROM)
+      gz sha256 6646abc802b16fb0...  raw 46,850,828 B
+      version 5.10.218-android12-9-00057-g5659b677bceb-ab12885890
+
+    kernels identical: True   (both kernel_size 19,616,233 B, gzip)
+
+This is expected given the deliberate "kernel prebuilts from stock images, no kernel build"
+decision: our ROM ships stock's kernel unchanged.
+
+## Consequences
+
+1. **The kcompactd panic is not a porting regression.** It exists in the stock kernel too.
+   Our ROM cannot have introduced it. It is a vendor kernel defect that would equally
+   affect stock A15 under the same conditions.
+2. **The `compaction_proactiveness=0` mitigation remains the right call** — it removes the
+   faulting path (kcompactd) at negligible cost, and is not fighting a self-inflicted bug.
+3. **"Upgrade to stock-matching 5.10.240" is not possible from material we hold.** There is
+   no 5.10.240 kernel in this device's firmware. Getting a newer kernel requires a newer
+   Motorola firmware release (e.g. the Tracfone -2-11 build or a later OTA) to source the
+   kernel AND its matching vendor_dlkm. Not currently available locally.
+4. Note: no stock `vendor_dlkm` image exists in the 2026-11-24 backup set, so a
+   kernel+modules swap would first require sourcing that pair from stock firmware.
+
+## Verification method (reusable)
+
+    header v4: kernel_size = u32 at offset 8, ramdisk_size = u32 at 12
+    kernel starts at page 4096; gzip magic 1f8b; decompress then grep
+    "Linux version 5.10."
