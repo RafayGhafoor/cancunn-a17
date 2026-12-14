@@ -1,6 +1,6 @@
 #!/bin/bash
 set -uo pipefail
-S=ZY22KLDWKS
+S=${ANDROID_SERIAL:?set ANDROID_SERIAL}
 D=/Users/emumba/Downloads/projects/moto-g-power-2024/ims-decomp
 say(){ echo "[$(date +%H:%M:%S)] $*"; }
 

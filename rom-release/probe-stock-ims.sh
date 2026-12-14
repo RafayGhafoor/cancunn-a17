@@ -1,5 +1,5 @@
 #!/bin/bash
-S="adb -s ZY22KLDWKS"
+S="adb -s ${ANDROID_SERIAL:?set ANDROID_SERIAL}"
 echo "=== SIM / OPERATOR ==="
 $S shell 'getprop gsm.sim.state; getprop gsm.operator.alpha' 2>/dev/null
 echo "=== SERVICE STATE ==="

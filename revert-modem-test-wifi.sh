@@ -2,7 +2,7 @@
 # Decisive test: revert md1img to stock, then check whether WiFi associates again.
 # Wi-Fi worked at 10:21 and 13:0x (IP 192.168.5.35) and has failed since the 13:51 modem flash.
 set -uo pipefail
-S=ZY22KLDWKS
+S=${ANDROID_SERIAL:?set ANDROID_SERIAL}
 STOCK=/Users/emumba/moto-backups/modem-preims/md1img_b.img
 say(){ echo; echo "[$(date +%H:%M:%S)] $*"; }
 

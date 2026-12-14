@@ -2,7 +2,7 @@
 # Proper 120Hz phase-offset A/B: bake the prop into /vendor/build.prop (SF reads it at start),
 # then measure with the screen AWAKE and unlocked.
 set -uo pipefail
-S=ZY22KLDWKS
+S=${ANDROID_SERIAL:?set ANDROID_SERIAL}
 say(){ echo; echo "[$(date +%H:%M:%S)] $*"; }
 sh_(){ adb -s $S shell "$1" 2>/dev/null | tr -d '\r'; }
 wake(){

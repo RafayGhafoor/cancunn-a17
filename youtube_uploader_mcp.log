@@ -18,3 +18,23 @@
 
 [INFO] beforeAny: tools/list, 1, &{{{tools/list {<nil>}} {}}}
 
+[DEBUG] Registering tool: authenticate
+
+[DEBUG] Registering tool: accesstoken
+
+[DEBUG] Registering tool: channels
+
+[DEBUG] Registering tool: refreshtoken
+
+[DEBUG] Registering tool: upload_video
+
+[DEBUG] Registering tool: update_video
+
+[DEBUG] Registering tool: list_videos
+
+[DEBUG] Registering tool: check_job_status
+
+[INFO] beforeAny: initialize, 0, &{{initialize {<nil>}} {2025-11-25 {map[] 0x7e33eb6a659a <nil>} {claude-code 2.1.333}}}
+
+[INFO] beforeAny: tools/list, 1, &{{{tools/list {<nil>}} {}}}
+

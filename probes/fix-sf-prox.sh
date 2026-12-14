@@ -1,7 +1,7 @@
 #!/bin/bash
 # Fix 120Hz jank (SF phase offsets) + verify proximity during an in-call-like state.
 set -uo pipefail
-S=ZY22KLDWKS
+S=${ANDROID_SERIAL:?set ANDROID_SERIAL}
 say(){ echo; echo "[$(date +%H:%M:%S)] $*"; }
 sh_(){ adb -s $S shell "$1" 2>/dev/null | tr -d '\r'; }
 

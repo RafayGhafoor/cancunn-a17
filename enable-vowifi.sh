@@ -2,7 +2,7 @@
 # Enable VoWiFi (wifi-preferred) and verify a real IWLAN registration.
 # Guard: if VoLTE registration drops, report it so it can be reverted.
 set -uo pipefail
-S=ZY22KLDWKS
+S=${ANDROID_SERIAL:?set ANDROID_SERIAL}
 say(){ echo; echo "[$(date +%H:%M:%S)] $*"; }
 sh_(){ adb -s $S shell "$1" 2>/dev/null | tr -d '\r'; }
 

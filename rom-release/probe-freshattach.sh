@@ -1,5 +1,5 @@
 #!/bin/bash
-S="adb -s ZY22KLDWKS"
+S="adb -s ${ANDROID_SERIAL:?set ANDROID_SERIAL}"
 $S shell 'setprop persist.vendor.service.atci_urc.enable 0' 2>/dev/null
 echo "=== trigger VDP (broadcast) ==="
 $S shell 'am broadcast -a android.telephony.action.CARRIER_CONFIG_CHANGED --ei phone 0 --ei subId 8' >/dev/null 2>&1

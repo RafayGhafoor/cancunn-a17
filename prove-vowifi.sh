@@ -2,7 +2,7 @@
 # Gold-standard VoWiFi proof: kill cellular (airplane mode), keep WiFi, and see whether
 # IMS stays registered. A registration with no cellular can only be IMS-over-WLAN.
 set -uo pipefail
-S=ZY22KLDWKS
+S=${ANDROID_SERIAL:?set ANDROID_SERIAL}
 sh_(){ adb -s $S shell "$1" 2>/dev/null | tr -d '\r'; }
 say(){ echo; echo "[$(date +%H:%M:%S)] $*"; }
 

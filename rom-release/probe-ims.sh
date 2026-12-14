@@ -1,5 +1,5 @@
 #!/bin/bash
-S="adb -s ZY22KLDWKS"
+S="adb -s ${ANDROID_SERIAL:?set ANDROID_SERIAL}"
 $S logcat -c -b radio 2>/dev/null
 $S shell 'cmd connectivity airplane-mode enable' >/dev/null 2>&1
 sleep 12

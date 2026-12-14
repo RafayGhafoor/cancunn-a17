@@ -2,7 +2,7 @@
 # Flash the SEALED VoLTE build to slot _b. Aborts on device loss; per-command timeouts.
 set -uo pipefail
 cd /Users/emumba/Downloads/projects/moto-g-power-2024/rom-release || exit 1
-S=ZY22KLDWKS
+S=${ANDROID_SERIAL:?set ANDROID_SERIAL}
 FB="timeout 120 fastboot"
 say(){ echo "[$(date +%H:%M:%S)] $*"; }
 

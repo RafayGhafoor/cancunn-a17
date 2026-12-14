@@ -2,7 +2,7 @@
 # Rebuild super's logical layout at OUR image sizes, then flash.
 set -uo pipefail
 cd /Users/emumba/Downloads/projects/moto-g-power-2024/rom-release
-S=ZY22KLDWKS
+S=${ANDROID_SERIAL:?set ANDROID_SERIAL}
 
 declare -a NAMES=(system system_ext product vendor vendor_dlkm)
 declare -a FILES=(restore-system.img systemext-vdp.img product-restore.img restore-vendor.img restore-vendor_dlkm.img)

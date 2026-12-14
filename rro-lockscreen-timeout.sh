@@ -2,7 +2,7 @@
 # Install the SystemUI RRO raising config_lockScreenDisplayTimeout 10000 -> 60000,
 # then verify the lock screen no longer blanks after 10s.
 set -uo pipefail
-S=ZY22KLDWKS
+S=${ANDROID_SERIAL:?set ANDROID_SERIAL}
 say(){ echo; echo "[$(date +%H:%M:%S)] $*"; }
 sh_(){ adb -s $S shell "$1" 2>/dev/null | tr -d '\r'; }
 

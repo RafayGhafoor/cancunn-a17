@@ -1,7 +1,7 @@
 #!/bin/bash
 # Install the AOSP IWLAN app into /system_ext via the remount overlay, then test VoWiFi.
 set -uo pipefail
-S=ZY22KLDWKS
+S=${ANDROID_SERIAL:?set ANDROID_SERIAL}
 D=/Users/emumba/Downloads/projects/moto-g-power-2024/rom-release/iwlan
 say(){ echo; echo "[$(date +%H:%M:%S)] $*"; }
 sh_(){ adb -s $S shell "$1" 2>/dev/null | tr -d '\r'; }

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Wait for WiFi to associate, then check whether IWLAN/VoWiFi engages.
 set -uo pipefail
-S=ZY22KLDWKS
+S=${ANDROID_SERIAL:?set ANDROID_SERIAL}
 sh_(){ adb -s $S shell "$1" 2>/dev/null | tr -d '\r'; }
 say(){ echo; echo "[$(date +%H:%M:%S)] $*"; }
 

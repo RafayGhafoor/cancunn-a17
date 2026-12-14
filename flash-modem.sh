@@ -1,7 +1,7 @@
 #!/bin/bash
 # Flash the patched modem to the ACTIVE slot only, with pre-flight checks and verification.
 set -uo pipefail
-S=ZY22KLDWKS
+S=${ANDROID_SERIAL:?set ANDROID_SERIAL}
 IMG=/tmp/cancunn-freedom/work/md1img_experimental_patched.signed.img
 STOCK=/Users/emumba/moto-backups/modem-preims/md1img_b.img
 say(){ echo; echo "[$(date +%H:%M:%S)] $*"; }

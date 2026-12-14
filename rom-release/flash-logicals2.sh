@@ -1,7 +1,7 @@
 #!/bin/bash
 # Rebuild super logicals at our sizes with per-command timeouts (USB here is flaky).
 cd /Users/emumba/Downloads/projects/moto-g-power-2024/rom-release || exit 1
-S=ZY22KLDWKS
+S=${ANDROID_SERIAL:?set ANDROID_SERIAL}
 FB="timeout 90 fastboot"
 NAMES="system system_ext product vendor vendor_dlkm"
 

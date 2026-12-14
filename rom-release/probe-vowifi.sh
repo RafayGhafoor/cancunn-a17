@@ -1,5 +1,5 @@
 #!/bin/bash
-S="adb -s ZY22KLDWKS"
+S="adb -s ${ANDROID_SERIAL:?set ANDROID_SERIAL}"
 # restart telephony so the new WFC mode is read, keep Wi-Fi up
 $S shell 'pkill -f com.android.phone' 2>/dev/null
 sleep 20

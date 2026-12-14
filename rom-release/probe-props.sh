@@ -1,5 +1,5 @@
 #!/bin/bash
-S="adb -s ZY22KLDWKS"
+S="adb -s ${ANDROID_SERIAL:?set ANDROID_SERIAL}"
 echo "===REBOOTING==="
 $S reboot
 for i in $(seq 1 60); do sleep 5; $S get-state >/dev/null 2>&1 && break; done

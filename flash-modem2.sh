@@ -1,7 +1,7 @@
 #!/bin/bash
 # Flash patched modem from BOOTLOADER mode (fastbootd does not expose securestate).
 set -uo pipefail
-S=ZY22KLDWKS
+S=${ANDROID_SERIAL:?set ANDROID_SERIAL}
 IMG=/tmp/cancunn-freedom/work/md1img_experimental_patched.signed.img
 say(){ echo; echo "[$(date +%H:%M:%S)] $*"; }
 

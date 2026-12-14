@@ -1,6 +1,6 @@
 #!/bin/bash
 set -uo pipefail
-S=ZY22KLDWKS
+S=${ANDROID_SERIAL:?set ANDROID_SERIAL}
 say(){ echo "[$(date +%H:%M:%S)] $*"; }
 
 say "clear the support props that re-derive vilte/viwifi"

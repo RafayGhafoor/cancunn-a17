@@ -1,7 +1,7 @@
 #!/bin/bash
 # VoWiFi test with a working WLAN: is WFC engaging, is a tunnel built, does IMS register over WLAN.
 set -uo pipefail
-S=ZY22KLDWKS
+S=${ANDROID_SERIAL:?set ANDROID_SERIAL}
 sh_(){ adb -s $S shell "$1" 2>/dev/null | tr -d '\r'; }
 say(){ echo; echo "[$(date +%H:%M:%S)] $*"; }
 

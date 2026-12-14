@@ -2,7 +2,7 @@
 set -uo pipefail
 B=/Users/emumba/moto-backups/cancunn-20261124-002752
 P=/Users/emumba/moto-backups/cancunn-preflash-20261129-154526
-S=ZY22KLDWKS
+S=${ANDROID_SERIAL:?set ANDROID_SERIAL}
 
 echo "=== reboot to bootloader ==="
 adb -s $S reboot bootloader 2>/dev/null

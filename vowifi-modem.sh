@@ -5,7 +5,7 @@
 #  - a real IKE/IPsec SA to the Jazz ePDG should appear if VoWiFi actually starts
 # Auto-reverts if VoLTE regresses.
 set -uo pipefail
-S=ZY22KLDWKS
+S=${ANDROID_SERIAL:?set ANDROID_SERIAL}
 say(){ echo; echo "[$(date +%H:%M:%S)] $*"; }
 sh_(){ adb -s $S shell "$1" 2>/dev/null | tr -d '\r'; }
 reg_state(){ sh_ 'dumpsys activity service com.android.phone 2>/dev/null | grep -m1 -oE "mImsMmTelRegistrationState = [0-9]"' | grep -oE "[0-9]$"; }

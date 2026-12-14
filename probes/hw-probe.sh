@@ -1,7 +1,7 @@
 #!/bin/bash
 # Full hardware bring-up probe for the sealed A17 build.
 set -uo pipefail
-S=ZY22KLDWKS
+S=${ANDROID_SERIAL:?set ANDROID_SERIAL}
 say(){ echo; echo "===== $* ====="; }
 sh_(){ adb -s $S shell "$1" 2>/dev/null | tr -d '\r'; }
 

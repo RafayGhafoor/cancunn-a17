@@ -1,7 +1,7 @@
 #!/bin/bash
 set -uo pipefail
 cd /Users/emumba/Downloads/projects/moto-g-power-2024/rom-release
-S=ZY22KLDWKS
+S=${ANDROID_SERIAL:?set ANDROID_SERIAL}
 
 echo "=== reboot to bootloader ==="
 adb -s $S reboot bootloader 2>/dev/null
