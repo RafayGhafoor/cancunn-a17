@@ -175,7 +175,18 @@ images. Userdata wipe may be required.
 
 Credentials are held at `~/.config/cancunn-release/sf.env` (mode 600, outside git).
 
-**Blocker:** the SourceForge project does not exist yet — probes for
-`cancunn-a17`, `cancunna17`, `cancunn`, `cancunn-freedom`, `motogpower2024`,
-`moto-g-power-2024` all return HTTP 404. A project must be created on the web UI first,
-then its unixname is needed to upload.
+**CONFIRMED WORKING (2026-12-14):**
+
+| Item | Value |
+|---|---|
+| Project unixname | `pixelos-cancunn` |
+| Project page | https://sourceforge.net/p/pixelos-cancunn |
+| REST id | `6b1fec53c1c5d09f5fb9f7f7` |
+| Upload user | `dubsteam@frs.sourceforge.net` |
+| Destination | `/home/frs/project/pixelos-cancunn/` |
+| Method | `rsync` over SSH (proven: probe file uploaded and publicly downloadable, HTTP 200) |
+
+The SSH key `~/.ssh/id_rsa_rafayghafoor` is passphrase-protected and must be unlocked into
+ssh-agent first (`ssh-add`). Note the SF username is `dubsteam`, not `rafayghafoor`.
+
+Use `release/upload-sf.sh <dir>` to upload and auto-verify the public URLs.
